@@ -1,0 +1,39 @@
+---
+// Franja de seguros complementarios (inicio, justo antes de la banda de agenda)
+import logoBci from '../assets/seguros/bci-blanco.svg';
+import logoBice from '../assets/seguros/bice-blanco.svg';
+import logoSura from '../assets/seguros/sura-blanco.svg';
+import logoZurich from '../assets/seguros/zurich-blanco.svg';
+// h: alto en px de cada logo, para que se vean parejos (peso óptico)
+const logos = [
+  { src: logoBci.src, alt: 'Bci Seguros', h: 44 },
+  { src: logoBice.src, alt: 'BICE VIDA', h: 23 },
+  { src: logoSura.src, alt: 'Seguros SURA', h: 44 },
+  { src: logoZurich.src, alt: 'Zurich', h: 42 },
+];
+---
+<section class="seguros" aria-labelledby="seguros-t">
+  <div class="wrap in reveal">
+    <div class="txt">
+      <p class="eyebrow">Seguro complementario</p>
+      <h2 id="seguros-t">Usa tu seguro en línea.</h2>
+      <p>Aplica tu cobertura al momento de pagar y abona solo el copago, sin gestionar un reembolso posterior.</p>
+    </div>
+    <ul aria-label="Compañías de seguro disponibles">
+      {logos.map((l) => <li><img src={l.src} alt={l.alt} loading="lazy" style={`--h:${l.h}px`} /></li>)}
+    </ul>
+  </div>
+</section>
+<style>
+  .seguros { background: var(--rosa-palido); padding-block: clamp(56px, 7vw, 92px); }
+  .in { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 7vw, 110px); align-items: center; }
+  .txt { max-width: 46ch; }
+  h2 { font-size: var(--fs-h2); margin: 14px 0 12px; }
+  .txt > p:last-child { color: var(--tinta-suave); font-size: 1.05rem; }
+  ul { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 32px; }
+  li { display: flex; align-items: center; justify-content: center; min-height: 48px; }
+  /* Los SVG son blancos: el filtro los pasa a negro para el fondo claro */
+  img { height: var(--h); width: auto; max-width: none; filter: brightness(0); opacity: .82; }
+  @media (max-width: 960px) { .in { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { ul { gap: 28px 16px; } img { height: calc(var(--h) * .78); } }
+</style>
