@@ -4,6 +4,11 @@ import Icon from './Icon.astro';
 import bg1 from '../assets/fondo-clinica.jpg';
 import bg2 from '../assets/servicio-ortodoncia.jpg';
 import bg3 from '../assets/slide-recepcion-armodent.jpg';
+import bgSeguro from '../assets/slide-seguro-complementario.webp';
+import logoBci from '../assets/seguros/bci-blanco.svg';
+import logoBice from '../assets/seguros/bice-blanco.svg';
+import logoSura from '../assets/seguros/sura-blanco.svg';
+import logoZurich from '../assets/seguros/zurich-blanco.svg';
 import { u } from '../lib/url';
 import { getAjustes } from '../lib/wp';
 import { agendaLink, agendaExterna } from '../lib/contact';
@@ -18,6 +23,21 @@ const slides = [
     cta: { label: 'Reservar mi primera cita', href: agenda, ext },
     alt: { label: 'Ver servicios', href: u('/servicios/') },
     img: bg1, pos: '60% 35%',
+  },
+  {
+    eyebrow: 'Seguro complementario',
+    title: 'Usa tu seguro,<br /><em>en línea.</em>',
+    text: 'Aplica tu cobertura al momento de pagar y abona solo el copago, sin gestionar un reembolso posterior.',
+    cta: { label: 'Agenda tu hora', href: agenda, ext },
+    alt: { label: 'Ver servicios', href: u('/servicios/') },
+    img: bgSeguro, pos: '72% 30%', izq: true,
+    // h: alto en px de cada logo, para que se vean parejos (peso óptico)
+    logos: [
+      { src: logoBci.src, alt: 'Bci Seguros', h: 32 },
+      { src: logoBice.src, alt: 'BICE VIDA', h: 17 },
+      { src: logoSura.src, alt: 'Seguros SURA', h: 32 },
+      { src: logoZurich.src, alt: 'Zurich', h: 31 },
+    ],
   },
   {
     eyebrow: 'Ortodoncia',
@@ -44,7 +64,7 @@ const lines = (t: string) =>
 <section class="slider" aria-roledescription="carrusel" aria-label="Destacados de ARMODENT" data-slider>
   <div class="track">
     {slides.map((s, i) => (
-      <div class:list={['slide', { on: i === 0 }]} role="group" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${slides.length}`} aria-hidden={i === 0 ? 'false' : 'true'}>
+      <div class:list={['slide', { on: i === 0, izq: s.izq }]} role="group" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${slides.length}`} aria-hidden={i === 0 ? 'false' : 'true'}>
         <div class="bg" style={`--p:${s.pos}`}>
           <Image src={s.img} alt="" widths={[768, 1280, 1920]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} />
         </div>
@@ -56,6 +76,11 @@ const lines = (t: string) =>
             <a href={s.cta.href} {...s.cta.ext} class="btn btn-primary" tabindex={i === 0 ? 0 : -1}>{s.cta.label} <Icon name="arrow" size={14} /></a>
             <a href={s.alt.href} class="btn btn-ghost" tabindex={i === 0 ? 0 : -1}>{s.alt.label} <Icon name="arrow" size={12} /></a>
           </div>
+          {s.logos && (
+            <ul class="logos rv" aria-label="Compañías de seguro disponibles">
+              {s.logos.map((l) => <li><img src={l.src} alt={l.alt} style={`--h:${l.h}px`} /></li>)}
+            </ul>
+          )}
         </div>
       </div>
     ))}
@@ -78,6 +103,18 @@ const lines = (t: string) =>
   .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(17 24 39 / .72), rgb(17 24 39 / .6) 55%, rgb(17 24 39 / .78)); }
   .in { position: relative; z-index: 1; display: grid; justify-items: center; gap: 22px; text-align: center; padding-block: 72px 96px; max-width: 880px; }
   .eyebrow { color: #fab190; }
+  .logos { --esc: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 34px; list-style: none; margin: 14px 0 0; padding: 0; }
+  .logos li { display: flex; margin: 0; padding: 0; }
+  .logos img { height: calc(var(--h) * var(--esc)); width: auto; max-width: none; opacity: .92; }
+  .izq .in { padding-block: 40px 64px; }
+  /* Lámina con texto a la izquierda y degradé hacia la foto (solo escritorio; en móvil queda centrada como las demás) */
+  @media (min-width: 901px) {
+    .izq .bg::after { background: linear-gradient(90deg, rgb(17 24 39 / .78), rgb(17 24 39 / .74) 42%, rgb(17 24 39 / .3) 74%, rgb(17 24 39 / .3)); }
+    .izq .in { justify-items: start; text-align: left; max-width: none; width: 100%; padding-inline: max(110px, calc((100vw - 1240px) / 2)) 50vw; }
+    .izq .ctas { justify-content: flex-start; }
+    .izq .txt { max-width: 44ch; }
+    .izq .logos { justify-content: flex-start; flex-wrap: nowrap; }
+  }
   h1, .h { font-family: var(--f-titulo); font-weight: 400; font-size: clamp(2.5rem, 5.6vw, 3.9rem); line-height: 1.06; letter-spacing: -0.016em; color: #fff8f5; margin: 0; text-wrap: wrap; }
   .in :global(em) { font-style: normal; color: #fab190; }
   .txt { font-size: 1.2rem; max-width: 52ch; color: #fedecc; }
@@ -101,15 +138,17 @@ const lines = (t: string) =>
   .li { display: block; transform: translateY(112%); opacity: 0; }
   .rv { opacity: 0; transform: translateY(18px); }
   .slide.on .li { animation: lineUp 1.05s var(--ease) both; animation-delay: calc(.35s + var(--k) * .16s); }
+  @media (min-width: 701px) and (max-width: 1400px) { .logos { --esc: .8; gap: 14px 24px; } }
   .slide.on .eyebrow.rv { animation: eyebrowIn 1s var(--ease) .1s both; }
   .slide.on .txt.rv { animation: fadeUp .95s var(--ease) .95s both; }
   .slide.on .ctas.rv { animation: fadeUp .95s var(--ease) 1.2s both; }
+  .slide.on .logos.rv { animation: fadeUp .95s var(--ease) 1.4s both; }
   .slide.on .in :global(em) { background: linear-gradient(105deg, #fab190 42%, #fff 50%, #fab190 58%) 100% 0 / 260% 100% no-repeat; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: sheen 2.2s ease-in-out 1.15s both; }
   @keyframes lineUp { from { transform: translateY(112%); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
   @keyframes eyebrowIn { from { opacity: 0; transform: translateY(10px); letter-spacing: .34em; } to { opacity: 1; transform: none; letter-spacing: inherit; } }
   @keyframes sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
-  @media (max-width: 700px) { .nav { display: none; } .in { padding-block: 56px 88px; } .txt { font-size: 1.05rem; } .track { min-height: 560px; } }
+  @media (max-width: 700px) { .nav { display: none; } .in { padding-block: 56px 88px; } .txt { font-size: 1.05rem; } .track { min-height: 560px; } .izq .in { padding-block: 32px 60px; gap: 18px; } .logos { --esc: .6; gap: 10px 12px; margin-top: 6px; } }
   @media (prefers-reduced-motion: reduce) { .li, .rv { opacity: 1 !important; transform: none !important; animation: none !important; } .slide.on .in :global(em) { animation: none; background: none; -webkit-text-fill-color: currentColor; } .slide { transition: none; } .bg :global(img) { transition: none; transform: none !important; } }
 </style>
 
